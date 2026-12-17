@@ -1,6 +1,12 @@
 # AI-act-QA
 
+![tests](https://github.com/MMaglians/AI-act-QA/actions/workflows/tests.yml/badge.svg)
+
 Question answering on the EU AI Act (Regulation (EU) 2024/1689) with cited sources. It uses Gemini embeddings, FAISS and BM25 with rank fusion, and a measured retrieval evaluation.
+
+## Problem
+
+The AI Act is long, and finding the article that answers a concrete question means reading a lot of text. A model can answer quickly, but an answer without a verifiable source is a risk in a legal setting. This project answers only from the retrieved passages, checks that every citation points to a passage that was provided, and measures how often the right article is retrieved.
 
 ## What it does
 
@@ -34,6 +40,20 @@ uv run python -m ai_act_qa.cli eval                                           # 
 
 ## How it works
 
+```mermaid
+flowchart LR
+    R[EUR-Lex HTML] --> C[361 chunks<br/>per article or annex, max 220 words]
+    C --> D[Embeddings 768d<br/>FAISS exact search]
+    C --> B[BM25<br/>written by hand]
+    Q[Question<br/>English or Italian] --> D
+    Q --> B
+    D -->|default mode| S[Top-k passages]
+    B -.->|hybrid: rank fusion| S
+    S --> G[Gemini answers only<br/>from the passages]
+    G --> K{Every citation S1, S2...<br/>was actually provided?}
+    K --> O[Answer with sources<br/>or NOT_FOUND]
+```
+
 1. **Chunking**: structure-aware, one passage per article or annex, split in parts of at most 220 words (361 chunks, 119 articles, 14 annexes).
 2. **Dense retrieval**: `gemini-embedding-2` (768 dimensions), with different formats for documents and queries, exact search with FAISS `IndexFlatIP`.
 3. **Lexical retrieval**: BM25 (Okapi, k1=1.5, b=0.75) written by hand, no stemming, English stop words only.
@@ -59,6 +79,7 @@ What the numbers say:
 - Only one question (q27, Article 113) is not found by hybrid within k=5.
 
 Full per-language and per-difficulty tables are produced by `eval` and saved in `eval/results.json`.
+The paired comparisons are recomputed in `notebooks/eval_report.ipynb` of [ai-lab](https://github.com/MMaglians/ai-lab): dense against hybrid gives p = 0.031 at k=1 and p = 0.250 at k=3 (exact test, not corrected for multiple comparisons).
 
 ## Limitations
 
@@ -71,7 +92,7 @@ Full per-language and per-difficulty tables are produced by `eval` and saved in 
 
 ## Costs
 
-One question with `-k 5` used `1378` input tokens and `493` output tokens. Prices change: see the [Gemini API pricing page](https://ai.google.dev/gemini-api/docs/pricing). Embeddings are computed once and cached in `.cache/`.
+One question with `-k 5` used `1378` input and `493` output tokens. At 0.30 / 2.50 USD per million input / output tokens (the price I use in my other projects; check the current [Gemini API pricing page](https://ai.google.dev/gemini-api/docs/pricing)) that is about 0.0016 USD per question, or about 1.65 USD per 1,000 questions. Embeddings are computed once and cached in `.cache/`; their cost is not included.
 
 ## Tests
 
