@@ -1,6 +1,6 @@
 [project]
 name = "ai-act-qa"
-version = "0.1.0"
+version = "0.1.1"
 description = "Question answering on the EU AI Act with cited sources: Gemini embeddings, FAISS, BM25 and a measured retrieval evaluation"
 authors = [
     { name = "Matteo Magliano", email = "matteomagliano02@gmail.com" }
