@@ -1,5 +1,7 @@
 # Decisions
 
+*Written on 2026-12-17, about two months after the code (October 2026): the decisions are reconstructed from the code, the README and the evaluation results, not recorded at the time.*
+
 **One passage per article or annex, at most 220 words.** The unit of the answer is the article, so a retrieved passage maps to something a reader can look up. Long articles are split, which is why *k* counts chunks, not distinct articles.
 
 **Dense retrieval as the default.** In the evaluation it is the best mode (hit@1 0.93 against 0.73 for the hybrid), so `ask` uses it. The hybrid is available with `--mode hybrid`.
